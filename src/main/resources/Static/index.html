@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Login Page</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<div class="container">
+
+    <h2>Login</h2>
+
+    <input type="text" id="username" placeholder="Enter Username">
+    <input type="password" id="password" placeholder="Enter Password">
+
+    <button onclick="login()">Login</button>
+    <button onclick="register()">Register</button>
+
+    <p id="message"></p>
+
+</div>
+
+<script>
+    const BASE_URL = "http://localhost:8083/auth"; // change port if needed
+
+    function register() {
+        const user = {
+            username: document.getElementById("username").value,
+            password: document.getElementById("password").value
+        };
+
+        fetch(BASE_URL + "/register", {
+            method: "POST",
+            headers: {
+                "Content-Type": "application/json"
+            },
+            body: JSON.stringify(user)
+        })
+        .then(res => res.json())
+        .then(data => {
+            document.getElementById("message").innerText = "Registered Successfully!";
+        })
+        .catch(err => {
+            document.getElementById("message").innerText = "Error in Register";
+        });
+    }
+
+
+function login() {
+    const user = {
+        username: document.getElementById("username").value,
+        password: document.getElementById("password").value
+    };
+
+    fetch("http://localhost:8083/auth/login", {
+        method: "POST",
+        headers: {
+            "Content-Type": "application/json"
+        },
+        body: JSON.stringify(user)
+    })
+    .then(res => res.text())
+    .then(data => {
+        if (data.includes("Successful")) {
+        localStorage.setItem("user", user.username); // store login
+        window.location.href = "dashboard.html";
+        } else {
+            document.getElementById("message").innerText = data;
+        }
+    });
+}
+
+</script>
+
+</body>
+</html>

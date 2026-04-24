@@ -1,0 +1,118 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Expense Dashboard</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+
+<body>
+
+<div class="sidebar">
+    <h2>Expense Tracker</h2>
+
+    <ul>
+        <li onclick="go('dashboard.html')">Dashboard</li>
+        <li onclick="go('transactions.html')">Transactions</li>
+        <li onclick="go('income.html')">Income</li>
+        <li onclick="go('report.html')">Monthly Report</li>
+    </ul>
+</div>
+
+<div class="main">
+
+    <div class="topbar">
+        <h2>Dashboard</h2>
+        <button onclick="logout()">Logout</button>
+    </div>
+
+    <div class="cards">
+
+        <div class="card balance">
+            <h3>Total Balance</h3>
+            <h1 id="total">₹0</h1>
+        </div>
+
+        <div class="card add-expense">
+            <h3>Add Expense</h3>
+
+            <input type="date" id="date">
+            <input type="number" id="amount" placeholder="Amount">
+
+            <select id="type">
+                <option value="EXPENSE">Expense</option>
+                <option value="INCOME">Income</option>
+            </select>
+
+            <input type="text" id="category" placeholder="Category">
+
+            <button onclick="addTransaction()">Add</button>
+        </div>
+
+    </div>
+
+    <div class="expenses">
+        <h3>Recent Expenses</h3>
+        <ul id="list"></ul>
+    </div>
+
+</div>
+
+<script>
+function go(page) {
+    window.location.href = page;
+}
+const BASE = "http://localhost:8083/transaction";
+
+function addTransaction() {
+    const t = {
+        date: document.getElementById("date").value,
+        amount: document.getElementById("amount").value,
+        type: document.getElementById("type").value,
+        category: document.getElementById("category").value
+    };
+
+    fetch(BASE + "/add", {
+        method: "POST",
+        headers: {"Content-Type": "application/json"},
+        body: JSON.stringify(t)
+    }).then(() => loadTransactions());
+}
+
+function loadTransactions() {
+    fetch(BASE + "/all")
+    .then(res => res.json())
+    .then(data => {
+
+        let balance = 0;
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+
+        data.forEach(t => {
+
+            if (t.type === "INCOME") balance += t.amount;
+            else balance -= t.amount;
+
+            const li = document.createElement("li");
+
+            li.innerHTML = `
+                ${t.date} - ₹${t.amount} (${t.type})
+                <button onclick="deleteTransaction(${t.id})">X</button>
+            `;
+
+            list.appendChild(li);
+        });
+
+        document.getElementById("total").innerText = "₹" + balance;
+    });
+}
+
+function deleteTransaction(id) {
+    fetch(BASE + "/" + id, {
+        method: "DELETE"
+    }).then(() => loadTransactions());
+}
+</script>
+
+</body>
+</html>

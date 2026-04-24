@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Income</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="main">
+    <h2>Income Only</h2>
+
+    <ul id="list"></ul>
+</div>
+
+<script>
+const BASE = "http://localhost:8083/transaction";
+
+function loadIncome() {
+    fetch(BASE + "/all")
+    .then(res => res.json())
+    .then(data => {
+
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+
+        let total = 0;
+
+        data
+        .filter(t => t.type === "INCOME")
+        .forEach(t => {
+
+            total += t.amount;
+
+            const li = document.createElement("li");
+            li.innerHTML = `
+                ${t.date} - ₹${t.amount} (${t.category})
+            `;
+            list.appendChild(li);
+        });
+
+        const totalEl = document.createElement("h3");
+        totalEl.innerText = "Total Income: ₹" + total;
+        list.prepend(totalEl);
+    });
+}
+
+loadIncome();
+</script>
+
+</body>
+</html>

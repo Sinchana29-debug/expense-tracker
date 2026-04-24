@@ -1,0 +1,49 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>All Transactions</title>
+    <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<div class="main">
+    <h2>All Transactions</h2>
+
+    <ul id="list"></ul>
+</div>
+
+<script>
+const BASE = "http://localhost:8083/transaction";
+
+function loadTransactions() {
+    fetch(BASE + "/all")
+    .then(res => res.json())
+    .then(data => {
+
+        const list = document.getElementById("list");
+        list.innerHTML = "";
+
+        data.forEach(t => {
+            const li = document.createElement("li");
+
+            li.innerHTML = `
+                ${t.date} - ₹${t.amount} (${t.type}) [${t.category}]
+                <button onclick="deleteTransaction(${t.id})">X</button>
+            `;
+
+            list.appendChild(li);
+        });
+    });
+}
+
+function deleteTransaction(id) {
+    fetch(BASE + "/" + id, {
+        method: "DELETE"
+    }).then(() => loadTransactions());
+}
+
+loadTransactions();
+</script>
+
+</body>
+</html>

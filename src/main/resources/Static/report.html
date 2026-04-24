@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Monthly Report</title>
+    <link rel="stylesheet" href="dashboard.css">
+
+    <!-- Chart.js CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+</head>
+<body>
+
+<div class="main">
+    <h2>Monthly Report</h2>
+
+    <input type="month" id="month">
+    <button onclick="generateReport()">Generate</button>
+
+    <h3 id="income"></h3>
+    <h3 id="expense"></h3>
+    <h3 id="balance"></h3>
+
+    <canvas id="chart" width="400" height="200"></canvas>
+</div>
+
+<script>
+const BASE = "http://localhost:8083/transaction";
+let chartInstance = null;
+
+function generateReport() {
+
+    const selectedMonth = document.getElementById("month").value;
+
+    fetch(BASE + "/all")
+    .then(res => res.json())
+    .then(data => {
+
+        let income = 0;
+        let expense = 0;
+
+        data.forEach(t => {
+            if (t.date.startsWith(selectedMonth)) {
+                if (t.type === "INCOME") {
+                    income += t.amount;
+                } else {
+                    expense += t.amount;
+                }
+            }
+        });
+
+        // Update text
+        document.getElementById("income").innerText = "Total Income: ₹" + income;
+        document.getElementById("expense").innerText = "Total Expense: ₹" + expense;
+        document.getElementById("balance").innerText = "Balance: ₹" + (income - expense);
+
+        // Draw Chart
+        drawChart(income, expense);
+    });
+}
+
+function drawChart(income, expense) {
+
+    const ctx = document.getElementById("chart").getContext("2d");
+
+    // Destroy old chart if exists
+    if (chartInstance) {
+        chartInstance.destroy();
+    }
+
+    chartInstance = new Chart(ctx, {
+        type: "bar",
+        data: {
+            labels: ["Income", "Expense"],
+            datasets: [{
+                label: "Monthly Report",
+                data: [income, expense]
+            }]
+        },
+        options: {
+            responsive: true,
+            plugins: {
+                legend: {
+                    labels: {
+                        color: "white"
+                    }
+                }
+            },
+            scales: {
+                x: {
+                    ticks: { color: "white" }
+                },
+                y: {
+                    ticks: { color: "white" }
+                }
+            }
+        }
+    });
+}
+</script>
+
+</body>
+</html>
